@@ -39,6 +39,8 @@ from export import (
     save_area_distribution_plot
 )
 
+from path_utils import BASE_DIR
+
 def run_analysis(
         filename,
         q_min=0.18,
@@ -425,7 +427,7 @@ def run_batch_analysis(
         )[0]
 
         output_dir = os.path.join(
-            "..",
+            BASE_DIR,
             "output",
             sample_name
         )
@@ -475,7 +477,7 @@ def run_batch_analysis(
     summary_df.to_excel(
 
         os.path.join(
-            "..",
+            BASE_DIR,
             "output",
             "Batch_Summary.xlsx"
         ),

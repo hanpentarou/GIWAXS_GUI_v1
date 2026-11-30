@@ -18,6 +18,8 @@ from tkinter import (
     simpledialog
 )
 
+from path_utils import BASE_DIR
+
 
 class GIWAXSGUI:
 
@@ -31,7 +33,7 @@ class GIWAXSGUI:
         self.foldername = ""
 
         self.current_output_dir = os.path.join(
-            "..",
+            BASE_DIR,
             "output",
             "_temp"
         )
@@ -645,7 +647,7 @@ class GIWAXSGUI:
             )
 
             output_dir = os.path.join(
-                "..",
+                BASE_DIR,
                 "output",
                 "_temp"
             )
@@ -754,7 +756,7 @@ class GIWAXSGUI:
     def save_result(self):
 
         source_dir = os.path.join(
-            "..",
+            BASE_DIR,
             "output",
             "_temp"
         )
@@ -843,7 +845,7 @@ class GIWAXSGUI:
                 return
 
             source_dir = os.path.join(
-                "..",
+                BASE_DIR,
                 "output",
                 "_temp"
             )
@@ -863,7 +865,7 @@ class GIWAXSGUI:
                 return
 
             target_dir = os.path.join(
-                "..",
+                BASE_DIR,
                 "output",
                 name
             )
@@ -935,20 +937,9 @@ class GIWAXSGUI:
 
     def open_output(self):
 
-        import os
-
-        current_dir = os.path.dirname(
-            os.path.abspath(__file__)
-        )
-
         output_path = os.path.join(
-            current_dir,
-            "..",
+            BASE_DIR,
             "output"
-        )
-
-        output_path = os.path.abspath(
-            output_path
         )
 
         try:
@@ -980,7 +971,7 @@ class GIWAXSGUI:
             os.startfile(
 
                 os.path.join(
-                    "..",
+                    BASE_DIR,
                     "output",
                     "Batch_Summary.xlsx"
                 )
@@ -1062,7 +1053,7 @@ class GIWAXSGUI:
                 ]
 
                 self.current_output_dir = os.path.join(
-                    "..",
+                    BASE_DIR,
                     "output",
                     first_sample
                 )

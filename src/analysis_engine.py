@@ -42,6 +42,7 @@ from export import (
 def run_analysis(
         filename,
         q_min=0.18,
+        q_max=None,
         window=40,
         smooth_scale=5e4,
         log_callback=None,
@@ -71,6 +72,12 @@ def run_analysis(
     df = df[
         df["Q"] >= q_min
     ].copy()
+
+    if q_max is not None:
+
+        df = df[
+            df["Q"] <= q_max
+        ].copy()
 
     q = df["Q"].values
 
@@ -340,10 +347,14 @@ def run_analysis(
     )
 
     print(
-        "Results saved in output/"
+        f"Results saved in {output_dir}"
     )
 
     print()
+
+    main_peak = fit_df.loc[
+        fit_df["Area_Percent"].idxmax()
+    ]
 
     return {
 
@@ -362,7 +373,17 @@ def run_analysis(
                 "d",
                 "Area_Percent"
             ]
-        ]
+        ],
+
+        "main_peak_q":
+            float(main_peak["Q"]),
+
+        "main_peak_d":
+            float(main_peak["d"]),
+
+        "main_peak_fwhm":
+            float(main_peak["FWHM"])
+
     }
 
 #if __name__ == "__main__":
@@ -380,6 +401,7 @@ import os
 def run_batch_analysis(
     folder,
     q_min=0.18,
+    q_max=None,
     window=40,
     smooth_scale=5e4,
     log_callback=None
@@ -419,6 +441,8 @@ def run_batch_analysis(
             filename,
 
             q_min=q_min,
+
+            q_max=q_max,
 
             window=window,
 

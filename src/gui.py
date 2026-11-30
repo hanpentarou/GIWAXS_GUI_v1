@@ -14,7 +14,8 @@ import tkinter as tk
 
 from tkinter import (
     filedialog,
-    messagebox
+    messagebox,
+    simpledialog
 )
 
 
@@ -27,8 +28,14 @@ class GIWAXSGUI:
 
         self.filename = ""
 
-        self.foldername = ""   
+        self.foldername = ""
 
+        self.current_output_dir = os.path.join(
+            "..",
+            "output",
+            "_temp"
+        )
+   
         self.root = root
 
         self.root.title(
@@ -54,6 +61,36 @@ class GIWAXSGUI:
             fill=tk.Y,
             padx=10,
             pady=10
+        )
+
+        self.param_frame = tk.LabelFrame(
+            self.left_frame,
+            text="Analysis Parameters"
+        )
+
+        self.param_frame.pack(
+            fill="x",
+            pady=5
+        )
+
+        self.single_frame = tk.LabelFrame(
+            self.left_frame,
+            text="Single Analysis"
+        )
+
+        self.single_frame.pack(
+            fill="x",
+            pady=5
+        )
+
+        self.batch_frame = tk.LabelFrame(
+            self.left_frame,
+            text="Batch Analysis"
+        )
+
+        self.batch_frame.pack(
+            fill="x",
+            pady=5
         )
 
         self.right_frame = tk.Frame(
@@ -89,6 +126,10 @@ class GIWAXSGUI:
             expand=True
         )
 
+        self.background_tab = tk.Frame(
+            self.notebook
+        )
+
         self.fit_tab = tk.Frame(
             self.notebook
         )
@@ -103,6 +144,11 @@ class GIWAXSGUI:
 
         self.area_tab = tk.Frame(
             self.notebook
+        )
+
+        self.notebook.add(
+            self.background_tab,
+            text="Background"
         )
 
         self.notebook.add(
@@ -124,6 +170,12 @@ class GIWAXSGUI:
             self.area_tab,
             text="Area Distribution"
         )
+
+        self.background_label = tk.Label(
+            self.background_tab
+        )
+
+        self.background_label.pack()
 
         self.fit_label = tk.Label(
             self.fit_tab
@@ -218,6 +270,9 @@ class GIWAXSGUI:
 
         plot_map = {
 
+            "Raw_vs_BG.png":
+                self.background_label,
+
             "Peak_Fit.png":
                 self.fit_label,
 
@@ -267,7 +322,7 @@ class GIWAXSGUI:
     def create_widgets(self):
 
         tk.Label(
-            self.left_frame,
+            self.param_frame,
             text="Q min"
         ).pack()
 
@@ -276,7 +331,7 @@ class GIWAXSGUI:
         )
 
         tk.Entry(
-            self.left_frame,
+            self.param_frame,
             textvariable=self.q_min_var,
             width=10
         ).pack(
@@ -284,7 +339,24 @@ class GIWAXSGUI:
         )
 
         tk.Label(
-            self.left_frame,
+            self.param_frame,
+            text="Q max"
+        ).pack()
+
+        self.q_max_var = tk.StringVar(
+            value="2.8"
+        )
+
+        tk.Entry(
+            self.param_frame,
+            textvariable=self.q_max_var,
+            width=10
+        ).pack(
+            pady=5
+        )
+
+        tk.Label(
+            self.param_frame,
             text="Smooth Scale"
         ).pack()
 
@@ -292,7 +364,7 @@ class GIWAXSGUI:
 
         self.smooth_box = ttk.Combobox(
 
-            self.left_frame,
+            self.param_frame,
 
             textvariable=self.smooth_var,
 
@@ -319,7 +391,7 @@ class GIWAXSGUI:
         )
 
         tk.Label(
-            self.left_frame,
+            self.param_frame,
             text="SNIP Window"
         ).pack()
 
@@ -327,7 +399,7 @@ class GIWAXSGUI:
 
         self.window_box = ttk.Combobox(
 
-            self.left_frame,
+            self.param_frame,
 
             textvariable=self.window_var,
 
@@ -353,11 +425,11 @@ class GIWAXSGUI:
 
         self.window_box.pack(
             pady=5
-        )
+        )      
 
         tk.Button(
 
-            self.left_frame,
+            self.batch_frame,
 
             text="Select Folder",
 
@@ -371,7 +443,7 @@ class GIWAXSGUI:
 
         self.folder_label = tk.Label(
 
-            self.left_frame,
+            self.batch_frame,
 
             text="No folder selected"
 
@@ -381,7 +453,7 @@ class GIWAXSGUI:
 
         self.select_button =tk.Button(
 
-            self.left_frame,
+            self.single_frame,
 
             text="Select Data File",
 
@@ -397,7 +469,7 @@ class GIWAXSGUI:
 
         self.file_label = tk.Label(
 
-            self.left_frame,
+            self.single_frame,
 
             text="No file selected"
 
@@ -407,7 +479,7 @@ class GIWAXSGUI:
 
         self.run_button = tk.Button(
 
-            self.left_frame,
+            self.single_frame,
 
             text="Run Analysis",
 
@@ -421,9 +493,25 @@ class GIWAXSGUI:
             pady=15
         )
 
+        self.save_button = tk.Button(
+
+        self.single_frame,
+
+            text="Save Result As...",
+
+            width=30,
+
+            command=self.save_result
+
+        )
+
+        self.save_button.pack(
+            pady=5
+        )
+
         self.batch_button = tk.Button(
 
-            self.left_frame,
+            self.batch_frame,
 
             text="Run Batch Analysis",
 
@@ -436,6 +524,22 @@ class GIWAXSGUI:
         self.batch_button.pack(
             pady=5
         )
+
+        self.batch_summary_button = tk.Button(
+
+            self.batch_frame,
+
+            text="Open Batch Summary",
+
+            width=30,
+
+            command=self.open_batch_summary
+
+        )
+
+        self.batch_summary_button.pack(
+            pady=5
+        )  
 
         self.open_button = tk.Button(
 
@@ -528,6 +632,10 @@ class GIWAXSGUI:
                 self.q_min_var.get()
             )
 
+            q_max = float(
+                self.q_max_var.get()
+            )
+
             smooth_scale = float(
                 self.smooth_var.get()
             )
@@ -536,9 +644,13 @@ class GIWAXSGUI:
                 self.window_var.get()
             )
 
-            self.current_output_dir = (
-                "../output"
+            output_dir = os.path.join(
+                "..",
+                "output",
+                "_temp"
             )
+
+            self.current_output_dir = output_dir            
 
             result = run_analysis(
 
@@ -546,11 +658,15 @@ class GIWAXSGUI:
 
                 q_min=q_min,
 
+                q_max=q_max,
+
                 window=window,
 
                 smooth_scale=smooth_scale,
 
-                log_callback=self.update_log
+                log_callback=self.update_log,
+
+                output_dir=output_dir
 
             )
 
@@ -565,6 +681,15 @@ class GIWAXSGUI:
 
                 f"Detected Peaks : {result['num_peaks']}\n\n"
 
+                f"Main Peak Q : "
+                f"{result['main_peak_q']:.4f}\n"
+
+                f"Main Peak d : "
+                f"{result['main_peak_d']:.3f} Å\n"
+
+                f"Main Peak FWHM : "
+                f"{result['main_peak_fwhm']:.4f} Å⁻¹\n\n"
+
                 f"R² : {result['r2']:.6f}\n"
 
                 f"Chi² : {result['chi2']:.2f}\n"
@@ -572,6 +697,8 @@ class GIWAXSGUI:
                 f"Reduced Chi² : {result['reduced_chi2']:.2f}\n"
 
                 f"Q min : {q_min}\n"
+
+                f"Q max : {q_max}\n"
 
                 f"SNIP Window : {window}\n"
 
@@ -622,7 +749,189 @@ class GIWAXSGUI:
 
             self.run_button.config(
                 state="normal"
-            )                        
+            )
+
+    def save_result(self):
+
+        source_dir = os.path.join(
+            "..",
+            "output",
+            "_temp"
+        )
+
+        if not os.path.exists(
+            source_dir
+        ):
+
+            messagebox.showerror(
+
+                "Error",
+
+                "Run analysis first"
+
+            )
+
+            return
+
+        default_name = (
+            os.path.splitext(
+                os.path.basename(
+                    self.filename
+                )
+            )[0]
+        )
+
+        save_window = tk.Toplevel(
+            self.root
+        )
+
+        save_window.title(
+            "Save Result"
+        )
+
+        save_window.geometry(
+            "700x180"
+        )
+
+        save_window.transient(
+            self.root
+        )
+
+        save_window.grab_set()
+
+        save_window.resizable(
+            False,
+            False
+        )
+
+        tk.Label(
+
+            save_window,
+
+            text="Output Folder Name"
+
+        ).pack(
+            pady=10
+        )
+
+        entry = tk.Entry(
+
+            save_window,
+
+            width=100
+
+        )
+
+        entry.pack(
+            padx=20,
+            pady=5
+        )
+
+        entry.insert(
+            0,
+            default_name
+        )
+
+        entry.focus_set()
+        
+        def do_save():
+
+            name = entry.get().strip()
+
+            if not name:
+
+                return
+
+            source_dir = os.path.join(
+                "..",
+                "output",
+                "_temp"
+            )
+
+            if not os.path.exists(
+                source_dir
+            ):
+
+                messagebox.showerror(
+
+                    "Error",
+
+                    "No analysis result found."
+
+                )
+
+                return
+
+            target_dir = os.path.join(
+                "..",
+                "output",
+                name
+            )
+
+            if os.path.exists(
+                target_dir
+            ):
+
+                answer = messagebox.askyesno(
+
+                    "Overwrite?",
+
+                    f"{name} already exists.\n"
+                    "Overwrite?"
+
+                )
+
+                if not answer:
+
+                    return
+
+            import shutil
+
+            shutil.copytree(
+
+                source_dir,
+
+                target_dir,
+
+                dirs_exist_ok=True
+
+            )
+
+            answer = messagebox.askyesno(
+
+                "Saved",
+
+                f"Results saved in:\n{name}\n\n"
+                "Open folder?"
+
+            )
+
+            if answer:
+
+                os.startfile(
+                    target_dir
+                )
+
+            save_window.destroy()
+
+        tk.Button(
+
+            save_window,
+
+            text="Save",
+
+            command=do_save,
+
+            width=20
+
+        ).pack(
+            pady=20
+        )
+
+        save_window.bind(
+            "<Return>",
+            lambda event: do_save()
+        )                  
 
     def open_output(self):
 
@@ -664,6 +973,27 @@ class GIWAXSGUI:
                 str(e)
             )
 
+    def open_batch_summary(self):
+
+        try:
+
+            os.startfile(
+
+                os.path.join(
+                    "..",
+                    "output",
+                    "Batch_Summary.xlsx"
+                )
+
+            )
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "Error",
+                str(e)
+            )        
+
     def run_batch(self):
 
         if self.foldername == "":
@@ -697,6 +1027,10 @@ class GIWAXSGUI:
                 self.q_min_var.get()
             )
 
+            q_max = float(
+                self.q_max_var.get()
+            )
+
             smooth_scale = float(
                 self.smooth_var.get()
             )
@@ -711,6 +1045,8 @@ class GIWAXSGUI:
 
                 q_min=q_min,
 
+                q_max=q_max,
+
                 window=window,
 
                 smooth_scale=smooth_scale,
@@ -718,6 +1054,20 @@ class GIWAXSGUI:
                 log_callback=self.update_log
 
             )
+
+            if len(summary_df) > 0:
+
+                first_sample = summary_df.iloc[0][
+                    "Sample"
+                ]
+
+                self.current_output_dir = os.path.join(
+                    "..",
+                    "output",
+                    first_sample
+                )
+
+                self.display_plots()
 
             self.result_text.insert(
 

@@ -30,6 +30,14 @@ class GIWAXSGUI:
 
         self.filename = ""
 
+        os.makedirs(
+            os.path.join(
+                BASE_DIR,
+                "output"
+            ),
+            exist_ok=True
+        )
+
         self.foldername = ""
 
         self.current_output_dir = os.path.join(
@@ -40,8 +48,39 @@ class GIWAXSGUI:
    
         self.root = root
 
+        try:
+
+            self.root.iconbitmap(
+                os.path.join(
+                    BASE_DIR,
+                    "giwaxs.ico"
+                )
+            )
+
+        except Exception:
+
+            pass
+
+        try:
+
+            icon = tk.PhotoImage(
+                file=os.path.join(
+                    BASE_DIR,
+                    "giwaxs.png"
+                )
+            )
+
+            self.root.iconphoto(
+                True,
+                icon
+            )
+
+        except Exception:
+
+            pass 
+
         self.root.title(
-            "GIWAXS Analyzer v1.1"
+            "GIWAXS Analyzer v1.2"
         )
 
         self.root.state(
@@ -109,16 +148,6 @@ class GIWAXSGUI:
 
         self.create_widgets()
 
-        self.result_text = tk.Text(
-            self.left_frame,
-            height=8,
-            width=60
-        )
-
-        self.result_text.pack(
-            pady=10
-        )
-
         self.notebook = ttk.Notebook(
             self.right_frame
         )
@@ -129,6 +158,10 @@ class GIWAXSGUI:
         )
 
         self.background_tab = tk.Frame(
+            self.notebook
+        )
+
+        self.corrected_tab = tk.Frame(
             self.notebook
         )
 
@@ -151,6 +184,11 @@ class GIWAXSGUI:
         self.notebook.add(
             self.background_tab,
             text="Background"
+        )
+
+        self.notebook.add(
+            self.corrected_tab,
+            text="Corrected"
         )
 
         self.notebook.add(
@@ -178,6 +216,12 @@ class GIWAXSGUI:
         )
 
         self.background_label.pack()
+
+        self.corrected_label = tk.Label(
+            self.corrected_tab
+        )
+
+        self.corrected_label.pack()
 
         self.fit_label = tk.Label(
             self.fit_tab
@@ -216,7 +260,7 @@ class GIWAXSGUI:
 
             show="headings",
 
-            height=8
+            height=4
 
         )
 
@@ -266,7 +310,129 @@ class GIWAXSGUI:
             "Area%",
             width=100,
             anchor="center"
-        )                  
+        )
+
+        self.batch_summary_frame = tk.LabelFrame(
+            self.left_frame,
+            text="Batch Summary"
+        )
+
+        self.batch_summary_frame.pack(
+            fill="x",
+            pady=5
+        )
+
+        self.batch_table = ttk.Treeview(
+
+            self.batch_summary_frame,
+
+            columns=(
+                "Sample",
+                "R2",
+                "Peaks"
+            ),
+
+            show="headings",
+
+            height=2
+        )
+
+        self.batch_table.heading(
+            "Sample",
+            text="Sample"
+        )
+
+        self.batch_table.heading(
+            "R2",
+            text="R²"
+        )
+
+        self.batch_table.heading(
+            "Peaks",
+            text="Peaks"
+        )
+
+        self.batch_table.column(
+            "Sample",
+            width=250
+        )
+
+        self.batch_table.column(
+            "R2",
+            width=80,
+            anchor="center"
+        )
+
+        self.batch_table.column(
+            "Peaks",
+            width=80,
+            anchor="center"
+        )
+
+        self.batch_table.pack(
+            padx=5,
+            pady=5
+        )
+
+        self.log_frame = tk.LabelFrame(
+            self.left_frame,
+            text="Processing Log"
+        )
+
+        self.log_frame.pack(
+            fill="both",
+            expand=True,
+            pady=5
+        )
+
+        self.result_text = tk.Text(
+            self.log_frame,
+            height=5,
+            width=60
+        )
+
+        self.result_text.pack(
+            fill="both",
+            expand=True,
+            padx=5,
+            pady=5
+        )
+
+        menubar = tk.Menu(self.root)
+
+        help_menu = tk.Menu(
+            menubar,
+            tearoff=0
+        )
+
+        help_menu.add_command(
+            label="About",
+            command=self.show_about
+        )
+
+        menubar.add_cascade(
+            label="Help",
+            menu=help_menu
+        )
+
+        self.root.config(
+            menu=menubar
+        )
+
+    def show_about(self):
+
+        messagebox.showinfo(
+
+            "About",
+
+            "GIWAXS Analyzer v1.2\n\n"
+            "SNIP + Spline Background Correction\n"
+            "Multi-Pseudo-Voigt Fitting\n"
+            "Batch Analysis Supported\n\n"
+            "Developed by\n"
+            "Yukito Hori"
+
+            )                      
 
     def display_plots(self):
 
@@ -274,6 +440,9 @@ class GIWAXSGUI:
 
             "Raw_vs_BG.png":
                 self.background_label,
+
+            "Corrected.png":
+                self.corrected_label,
 
             "Peak_Fit.png":
                 self.fit_label,
@@ -1059,6 +1228,30 @@ class GIWAXSGUI:
                 )
 
                 self.display_plots()
+
+                for row in self.batch_table.get_children():
+
+                    self.batch_table.delete(row)
+
+                for _, row in summary_df.iterrows():
+
+                    self.batch_table.insert(
+
+                        "",
+
+                        tk.END,
+
+                        values=(
+
+                            row["Sample"],
+
+                            f"{row['R2']:.3f}",
+
+                            int(row["PeakCount"])
+
+                        )
+
+                    )
 
             self.result_text.insert(
 

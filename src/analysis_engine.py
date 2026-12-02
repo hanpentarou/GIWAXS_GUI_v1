@@ -48,8 +48,15 @@ def run_analysis(
         window=40,
         smooth_scale=5e4,
         log_callback=None,
-        output_dir="../output"
+        output_dir=None
     ):
+
+    if output_dir is None:
+
+        output_dir = os.path.join(
+            BASE_DIR,
+            "output"
+        )
 
     os.makedirs(
         output_dir,

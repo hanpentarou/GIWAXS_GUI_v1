@@ -416,6 +416,28 @@ def run_batch_analysis(
     log_callback=None
 ):
 
+    from datetime import datetime
+
+    batch_output_dir = os.path.join(
+        BASE_DIR,
+        "output",
+        "_temp_batch"
+    )
+
+    import shutil
+
+    if os.path.exists(
+        batch_output_dir
+    ):
+        shutil.rmtree(
+            batch_output_dir
+        )
+
+    os.makedirs(
+        batch_output_dir,
+        exist_ok=True
+    )
+
     txt_files = glob.glob(
         os.path.join(
             folder,
@@ -434,8 +456,7 @@ def run_batch_analysis(
         )[0]
 
         output_dir = os.path.join(
-            BASE_DIR,
-            "output",
+            batch_output_dir,
             sample_name
         )
 
@@ -484,8 +505,7 @@ def run_batch_analysis(
     summary_df.to_excel(
 
         os.path.join(
-            BASE_DIR,
-            "output",
+            batch_output_dir,
             "Batch_Summary.xlsx"
         ),
 

@@ -97,15 +97,51 @@ class GIWAXSGUI:
             self.root
         )
 
+        self.left_notebook = ttk.Notebook(
+            self.left_frame
+        )
+
+        self.left_notebook.pack(
+            fill=tk.BOTH,
+            expand=True
+        )        
+
         self.left_frame.pack(
             side=tk.LEFT,
-            fill=tk.Y,
+            fill=tk.BOTH,
             padx=10,
             pady=10
         )
 
+        self.control_tab = tk.Frame(
+            self.left_notebook
+        )
+
+        self.results_tab = tk.Frame(
+            self.left_notebook
+        )
+
+        self.log_tab = tk.Frame(
+            self.left_notebook
+        )
+
+        self.left_notebook.add(
+            self.control_tab,
+            text="Control"
+        )
+
+        self.left_notebook.add(
+            self.results_tab,
+            text="Results"
+        )
+
+        self.left_notebook.add(
+            self.log_tab,
+            text="Log"
+        )
+
         self.param_frame = tk.LabelFrame(
-            self.left_frame,
+            self.control_tab,
             text="Analysis Parameters"
         )
 
@@ -115,7 +151,7 @@ class GIWAXSGUI:
         )
 
         self.single_frame = tk.LabelFrame(
-            self.left_frame,
+            self.control_tab,
             text="Single Analysis"
         )
 
@@ -125,7 +161,7 @@ class GIWAXSGUI:
         )
 
         self.batch_frame = tk.LabelFrame(
-            self.left_frame,
+            self.control_tab,
             text="Batch Analysis"
         )
 
@@ -155,7 +191,7 @@ class GIWAXSGUI:
         self.notebook.pack(
             fill=tk.BOTH,
             expand=True
-        )
+        )        
 
         self.background_tab = tk.Frame(
             self.notebook
@@ -249,7 +285,7 @@ class GIWAXSGUI:
 
         self.table = ttk.Treeview(
 
-            self.left_frame,
+            self.results_tab,
 
             columns=(
                 "Peak",
@@ -313,7 +349,7 @@ class GIWAXSGUI:
         )
 
         self.batch_summary_frame = tk.LabelFrame(
-            self.left_frame,
+            self.results_tab,
             text="Batch Summary"
         )
 
@@ -375,7 +411,7 @@ class GIWAXSGUI:
         )
 
         self.log_frame = tk.LabelFrame(
-            self.left_frame,
+            self.log_tab,
             text="Processing Log"
         )
 
@@ -696,6 +732,22 @@ class GIWAXSGUI:
             pady=5
         )
 
+        self.batch_save_button = tk.Button(
+
+            self.batch_frame,
+
+            text="Save Batch Result",
+
+            width=30,
+
+            command=self.save_batch_result
+
+        )
+
+        self.batch_save_button.pack(
+            pady=5
+        )          
+
         self.batch_summary_button = tk.Button(
 
             self.batch_frame,
@@ -710,7 +762,7 @@ class GIWAXSGUI:
 
         self.batch_summary_button.pack(
             pady=5
-        )  
+        )
 
         self.open_button = tk.Button(
 
@@ -1102,7 +1154,78 @@ class GIWAXSGUI:
         save_window.bind(
             "<Return>",
             lambda event: do_save()
-        )                  
+        )
+
+    def save_batch_result(self):
+
+        source_dir = os.path.join(
+
+            BASE_DIR,
+
+            "output",
+
+            "_temp_batch"
+
+        )
+
+        if not os.path.exists(
+            source_dir
+        ):
+
+            messagebox.showerror(
+
+                "Error",
+
+                "Run batch analysis first"
+
+            )
+
+            return
+
+        from datetime import datetime
+
+        timestamp = datetime.now().strftime(
+            "%Y%m%d_%H%M"
+        )
+
+        target_dir = os.path.join(
+
+            BASE_DIR,
+
+            "output",
+
+            f"Batch_{timestamp}"
+
+        )
+
+        import shutil
+
+        shutil.copytree(
+
+            source_dir,
+
+            target_dir,
+
+            dirs_exist_ok=True
+
+        )
+
+        answer = messagebox.askyesno(
+
+            "Saved",
+
+            f"Batch results saved in:\n\n"
+            f"{os.path.basename(target_dir)}\n\n"
+            "Open folder?"
+
+        )
+
+        if answer:
+
+            os.startfile(
+                target_dir
+            )
+                  
 
     def open_output(self):
 
@@ -1142,6 +1265,7 @@ class GIWAXSGUI:
                 os.path.join(
                     BASE_DIR,
                     "output",
+                    "_temp_batch",
                     "Batch_Summary.xlsx"
                 )
 
@@ -1224,6 +1348,7 @@ class GIWAXSGUI:
                 self.current_output_dir = os.path.join(
                     BASE_DIR,
                     "output",
+                    "_temp_batch",
                     first_sample
                 )
 

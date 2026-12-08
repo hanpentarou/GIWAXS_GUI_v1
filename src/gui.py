@@ -5,6 +5,8 @@ from tkinter import ttk
 
 import os
 
+import traceback
+
 from analysis_engine import (
     run_analysis,
     run_batch_analysis
@@ -538,9 +540,13 @@ class GIWAXSGUI:
         )
 
         tk.Entry(
+
             self.param_frame,
+
             textvariable=self.q_min_var,
+
             width=10
+
         ).pack(
             pady=5
         )
@@ -555,12 +561,16 @@ class GIWAXSGUI:
         )
 
         tk.Entry(
+
             self.param_frame,
+
             textvariable=self.q_max_var,
+
             width=10
+
         ).pack(
             pady=5
-        )
+        ) 
 
         tk.Label(
             self.param_frame,
@@ -632,7 +642,164 @@ class GIWAXSGUI:
 
         self.window_box.pack(
             pady=5
-        )      
+        )
+
+        tk.Label(
+            self.param_frame,
+            text="Scale"
+        ).pack()
+
+        self.scale_var = tk.StringVar()
+
+        self.scale_box = ttk.Combobox(
+
+            self.param_frame,
+
+            textvariable=self.scale_var,
+
+            width=10,
+
+            state="readonly"
+
+        )
+
+        self.scale_box["values"] = (
+            "Linear",
+            "Log"
+        )
+
+        self.scale_box.set(
+            "Linear"
+        )
+
+        self.scale_box.pack(
+            pady=5
+        )
+
+        tk.Label(
+            self.param_frame,
+            text="Background Method"
+        ).pack()
+
+        self.bg_method_var = tk.StringVar()
+
+        self.bg_method_box = ttk.Combobox(
+
+            self.param_frame,
+
+            textvariable=self.bg_method_var,
+
+            width=18,
+
+            state="readonly"
+
+        )
+
+        self.bg_method_box["values"] = (
+            "SNIP + Spline",
+            "arPLS"
+        )
+
+        self.bg_method_box.set(
+            "SNIP + Spline"
+        )
+
+        self.bg_method_box.pack(
+            pady=5
+        )
+
+        tk.Label(
+            self.param_frame,
+            text="Analysis Mode"
+        ).pack()
+
+        self.analysis_mode_var = tk.StringVar()
+
+        self.analysis_mode_box = ttk.Combobox(
+
+            self.param_frame,
+
+            textvariable=self.analysis_mode_var,
+
+            width=18,
+
+            state="readonly"
+
+        )
+
+        self.analysis_mode_box["values"] = (
+
+            "Global Analysis",
+
+            "Single Peak Analysis"
+
+        )
+
+        self.analysis_mode_box.set(
+            "Global Analysis"
+        )
+
+        self.analysis_mode_box.pack(
+            pady=5
+        )
+
+        self.analysis_mode_box.bind(
+
+            "<<ComboboxSelected>>",
+
+            self.toggle_peak_range
+
+        )
+
+        self.peak_qmin_label = tk.Label(
+            self.param_frame,
+            text="Peak Q Min"
+        )
+
+        self.peak_qmin_label.pack()
+
+        self.peak_qmin_var = tk.StringVar(
+            value="0.18"
+        )
+
+        self.peak_qmin_entry = tk.Entry(
+
+            self.param_frame,
+
+            textvariable=self.peak_qmin_var,
+
+            width=10
+
+        )
+
+        self.peak_qmin_entry.pack(
+            pady=5
+        )
+
+        self.peak_qmax_label = tk.Label(
+            self.param_frame,
+            text="Peak Q Max"
+        )
+
+        self.peak_qmax_label.pack()
+
+        self.peak_qmax_var = tk.StringVar(
+            value="0.38"
+        )
+
+        self.peak_qmax_entry = tk.Entry(
+
+            self.param_frame,
+
+            textvariable=self.peak_qmax_var,
+
+            width=10
+
+        )
+
+        self.peak_qmax_entry.pack(
+            pady=5
+        )
 
         tk.Button(
 
@@ -780,6 +947,8 @@ class GIWAXSGUI:
             pady=15
         )
 
+        self.toggle_peak_range()
+
     def select_file(self):
 
         self.filename = filedialog.askopenfilename()
@@ -820,9 +989,53 @@ class GIWAXSGUI:
             tk.END
         )
 
-        self.root.update()   
+        self.root.update()
+
+    def toggle_peak_range(
+        self,
+        event=None
+    ):
+        mode = (
+            self.analysis_mode_var.get()
+        )
+
+        if mode == (
+            "Single Peak Analysis"
+        ):
+            self.peak_qmin_label.pack()
+            self.peak_qmin_entry.pack(
+                pady=5
+            )
+            self.peak_qmax_label.pack()
+            self.peak_qmax_entry.pack(
+                pady=5
+            )
+
+        else:
+            self.peak_qmin_label.pack_forget()
+            self.peak_qmin_entry.pack_forget()
+            self.peak_qmax_label.pack_forget()
+            self.peak_qmax_entry.pack_forget()   
 
     def run_analysis(self):
+
+        scale_type = self.scale_var.get()
+
+        background_method = (
+            self.bg_method_var.get()
+        )
+
+        analysis_mode = (
+            self.analysis_mode_var.get()
+        )
+
+        peak_qmin = float(
+            self.peak_qmin_var.get()
+        )
+
+        peak_qmax = float(
+            self.peak_qmax_var.get()
+        )
 
         if self.filename == "":
 
@@ -886,6 +1099,16 @@ class GIWAXSGUI:
                 window=window,
 
                 smooth_scale=smooth_scale,
+
+                scale_type=scale_type,
+
+                background_method=background_method,
+
+                analysis_mode=analysis_mode,
+
+                peak_qmin=peak_qmin,
+
+                peak_qmax=peak_qmax,
 
                 log_callback=self.update_log,
 
@@ -961,7 +1184,24 @@ class GIWAXSGUI:
 
                 )
 
+            print()
+
+            print(
+                "Analysis Mode:",
+                analysis_mode
+            )
+
+            print(
+                "Peak Range:",
+                peak_qmin,
+                peak_qmax
+            )
+
+            print()    
+
         except Exception as e:
+
+            traceback.print_exc()
 
             messagebox.showerror(
                 "Analysis Error",
@@ -1280,6 +1520,12 @@ class GIWAXSGUI:
 
     def run_batch(self):
 
+        scale_type = self.scale_var.get()
+
+        background_method = (
+            self.bg_method_var.get()
+        )
+
         if self.foldername == "":
 
             messagebox.showerror(
@@ -1334,6 +1580,10 @@ class GIWAXSGUI:
                 window=window,
 
                 smooth_scale=smooth_scale,
+
+                scale_type=scale_type,
+
+                background_method=background_method,
 
                 log_callback=self.update_log
 

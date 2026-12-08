@@ -3,10 +3,16 @@ import pandas as pd
 import numpy as np
 import os
 
+import traceback
+
 from data_loader import load_giwaxs
 
 from background import (
     subtract_background
+)
+
+from background_arpls import (
+    subtract_background_arpls
 )
 
 from peak_detection import (
@@ -41,15 +47,38 @@ from export import (
 
 from path_utils import BASE_DIR
 
+
 def run_analysis(
         filename,
         q_min=0.18,
         q_max=None,
         window=40,
         smooth_scale=5e4,
+        scale_type="Linear",
+        background_method="SNIP + Spline",
+        analysis_mode="Global Analysis",
+        peak_qmin=None,
+        peak_qmax=None,
         log_callback=None,
         output_dir=None
     ):
+
+    print(f"Running analysis: {filename}")
+
+    print(
+        "__FILE__ =",
+        __file__
+    )
+
+    print(
+        "analysis_mode =",
+        repr(analysis_mode)
+    )
+
+    print(
+        "DEBUG MARKER 12345"
+    )
+
 
     if output_dir is None:
 
@@ -93,12 +122,73 @@ def run_analysis(
     raw = df["Intensity"].values
 
     error = df["Error"].values
-    bg, corrected = subtract_background(
-        q,
-        raw,
-        window=window,
-        smooth_scale=smooth_scale
-    )
+
+    if background_method == "arPLS":
+
+        print("Using arPLS")
+
+        bg, corrected = (
+            subtract_background_arpls(
+                q,
+                raw
+            )
+        )
+
+    else:
+
+        print("Using SNIP")
+
+        bg, corrected = (
+            subtract_background(
+                q,
+                raw,
+                window=window,
+                smooth_scale=smooth_scale
+            )
+        )
+
+        print(
+            "BEFORE SINGLE CHECK"
+        )
+
+    if analysis_mode == (
+        "Single Peak Analysis"
+    ):
+
+        print(
+            "ENTER SINGLE PEAK"
+        )
+
+        q_fit = q
+        corrected_fit = corrected
+        error_fit = error
+
+        mask = (
+            (q >= peak_qmin)
+            &
+            (q <= peak_qmax)
+        )
+
+        q_fit = q[mask]
+        corrected_fit = corrected[mask]
+        error_fit = error[mask]
+
+        print()
+
+        print(
+            "Single Peak Mode"
+        )
+
+        print(
+            "Number of points:",
+            len(q_fit)
+        )
+
+        print()
+
+    print(
+        "AFTER BACKGROUND"
+    )        
 
     log(
         "Exporting ..."
@@ -117,17 +207,47 @@ def run_analysis(
         raw,
         bg,
         corrected,
-        output_dir
+        output_dir,
+        scale_type
     )
 
     log(
         "Detecting peaks ..."
     )
 
-    peak_df = detect_peaks_profile(
-        q,
-        corrected
-    )
+    if analysis_mode == (
+        "Single Peak Analysis"
+    ):
+
+        peak_index = np.argmax(
+            corrected_fit
+        )
+
+        peak_df = pd.DataFrame({
+
+            "Q": [
+                q_fit[peak_index]
+            ],
+
+            "Intensity": [
+                corrected_fit[peak_index]
+            ],
+
+            "FWHM_pts": [
+                20
+            ]
+
+        })
+
+        print(
+            "AFTER PEAK_DF"
+        )
+
+    else:
+        peak_df = detect_peaks_profile(
+            q,
+            corrected
+        )
 
     export_peak_list(
         peak_df,
@@ -135,20 +255,53 @@ def run_analysis(
     )
 
 
+    print(
+        "BEFORE FIT"
+    )
+
+
     log(
         "Pseudo-Voigt fitting ..."
     )
 
-    popt, pcov, fit_curve, residual = fit_peaks(
-        q,
-        corrected,
-        peak_df,
-        error
-    )
+    if analysis_mode == (
+        "Single Peak Analysis"
+    ):
+
+        popt, pcov, fit_curve, residual = (
+            fit_peaks(
+                q_fit,
+                corrected_fit,
+                peak_df,
+                error_fit
+            )
+        )
+
+    else:
+        popt, pcov, fit_curve, residual = (
+            fit_peaks(
+                q,
+                corrected,
+                peak_df,
+                error
+            )
+        )
+
+    if analysis_mode == (
+        "Single Peak Analysis"
+    ):
+        fit_q = q_fit
+        fit_corrected = corrected_fit
+        fit_error = error_fit
+
+    else:
+        fit_q = q
+        fit_corrected = corrected
+        fit_error = error
 
     fit_results = []
 
-    n = len(popt) // 4
+    n = len(popt) // 4    
 
     for i in range(n):
 
@@ -161,7 +314,7 @@ def run_analysis(
         eta = popt[i * 4 + 3]
 
         component = pseudo_voigt(
-            q,
+            fit_q,
             amp,
             center,
             sigma,
@@ -170,7 +323,7 @@ def run_analysis(
 
         area_numerical = np.trapezoid(
             component,
-            q
+            fit_q
         )
 
         fit_results.append({
@@ -225,21 +378,21 @@ def run_analysis(
     )
 
     r_squared = calculate_r_squared(
-        corrected,
+        fit_corrected,
         fit_curve
     )
 
     chi_square = calculate_chi_square(
-        corrected,
+        fit_corrected,
         fit_curve,
-        error
+        fit_error
     )
 
     reduced_chi_square = (
         calculate_reduced_chi_square(
-            corrected,
+            fit_corrected,
             fit_curve,
-            error,
+            fit_error,
             len(popt)
         )
     )
@@ -274,43 +427,32 @@ def run_analysis(
     )
 
     fit_curve_df = make_fit_curve_df(
-        q,
-        corrected,
+        fit_q,
+        fit_corrected,
         fit_curve,
         residual
     )
 
     component_df = make_peak_components_df(
-        q,
-        corrected,
+        fit_q,
+        fit_corrected,
         fit_curve,
         popt
     )
 
     export_peak_report(
-
         fit_df,
-
         component_df,
-
         fit_curve_df,
-
         raw_bg_df,
-
         r_squared,
-
         chi_square,
-
         reduced_chi_square,
-
         q_min,
-
         window,
-
         smooth_scale,
-
+        background_method,
         output_dir
-
     )
 
     export_fit_curve_df(
@@ -318,20 +460,32 @@ def run_analysis(
         output_dir
     )
 
+    if analysis_mode == (
+        "Single Peak Analysis"
+    ):
+        plot_q = q_fit
+        plot_corrected = corrected_fit
+
+    else:
+        plot_q = q
+        plot_corrected = corrected
+
     save_fit_plots(
-        q,
-        corrected,
+        fit_q,
+        fit_corrected,
         fit_curve,
         residual,
-        output_dir
+        output_dir,
+        scale_type
     ) 
 
     save_peak_components_plot(
-        q,
-        corrected,
+        fit_q,
+        fit_corrected,
         popt,
         fit_curve,
-        output_dir
+        output_dir,
+        scale_type
     )
 
     export_peak_components(
@@ -395,14 +549,6 @@ def run_analysis(
 
     }
 
-#if __name__ == "__main__":
-
-#    run_analysis(
-#        "../data/2026-08-06_Selenium1_GIWAXS_ICA_0.2_28s_7h_Qz_Q.dat_counts.txt",
-#        output_dir="../output/Test_Output"
-#    )
-
-
 import glob
 import os
 
@@ -413,6 +559,8 @@ def run_batch_analysis(
     q_max=None,
     window=40,
     smooth_scale=5e4,
+    scale_type="Linear",
+    background_method="SNIP + Spline",
     log_callback=None
 ):
 
@@ -467,21 +615,15 @@ def run_batch_analysis(
             )
 
         result = run_analysis(
-
             filename,
-
             q_min=q_min,
-
             q_max=q_max,
-
             window=window,
-
             smooth_scale=smooth_scale,
-
+            scale_type=scale_type,
+            background_method=background_method,
             log_callback=log_callback,
-
             output_dir=output_dir
-
         )
 
         results.append({

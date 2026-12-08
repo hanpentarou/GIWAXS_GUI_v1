@@ -5,8 +5,67 @@ export.py
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+mpl.rcParams["font.family"] = "Arial"
+mpl.rcParams["axes.formatter.use_mathtext"] = True
 
 from peak_fitting import pseudo_voigt
+
+
+def set_plot_style(
+    axis_type="Qz"
+):
+
+    if axis_type == "Qxy":
+
+        xlabel = r"$Q_{xy}$ ($\mathrm{\AA}^{-1}$)"
+
+    else:
+
+        xlabel = r"$Q_{z}$ ($\mathrm{\AA}^{-1}$)"
+
+    plt.xlabel(
+        xlabel,
+        fontsize=22,
+        labelpad=20
+    )
+
+    plt.ylabel(
+        "Intensity",
+        fontsize=22,
+        labelpad=20
+    )
+
+    plt.xticks(
+        fontsize=16
+    )
+
+    plt.yticks(
+        fontsize=16
+    )
+
+    plt.ticklabel_format(
+        axis="y",
+        style="scientific",
+        scilimits=(0, 0)
+    )
+
+    ax = plt.gca()
+
+    ax.spines["top"].set_linewidth(1.5)
+    ax.spines["right"].set_linewidth(1.5)
+    ax.spines["left"].set_linewidth(1.5)
+    ax.spines["bottom"].set_linewidth(1.5)
+
+    ax.tick_params(
+        width=1.5,
+        length=6
+    )
+
+    ax.yaxis.get_offset_text().set_size(
+        16
+    )
 
 
 def export_background_result(
@@ -88,7 +147,8 @@ def save_background_plots(
     raw,
     bg,
     corrected,
-    output_dir
+    output_dir,
+    scale_type="Linear"
 ):
     
     import os
@@ -107,10 +167,24 @@ def save_background_plots(
         label="Background"
     )
 
-    plt.xlabel("Q")
-    plt.ylabel("Intensity")
+    ax = plt.gca()
 
-    plt.legend()
+    ax.set_xlim(
+        q.min(),
+        q.max()
+    )
+
+    set_plot_style()
+
+    if scale_type == "Log":
+
+        plt.yscale(
+            "log"
+        )
+
+    plt.legend(
+        fontsize=16
+    )
 
     plt.tight_layout()
 
@@ -118,6 +192,16 @@ def save_background_plots(
         os.path.join(
             output_dir,
             "Raw_vs_BG.png"
+        ),
+        dpi=300
+    )
+
+    plt.yscale("log")
+
+    plt.savefig(
+        os.path.join(
+            output_dir,
+            "Raw_vs_BG_Log.png"
         ),
         dpi=300
     )
@@ -132,10 +216,24 @@ def save_background_plots(
         label="Corrected"
     )
 
-    plt.xlabel("Q")
-    plt.ylabel("Intensity")
+    ax = plt.gca()
 
-    plt.legend()
+    ax.set_xlim(
+        q.min(),
+        q.max()
+    )
+
+    set_plot_style()
+
+    if scale_type == "Log":
+
+        plt.yscale(
+            "log"
+        )
+
+    plt.legend(
+        fontsize=16
+    )
 
     plt.tight_layout()
 
@@ -147,6 +245,16 @@ def save_background_plots(
         dpi=300
     )
 
+    plt.yscale("log")
+
+    plt.savefig(
+        os.path.join(
+            output_dir,
+            "Corrected_Log.png"
+        ),
+        dpi=300
+    )
+
     plt.close()
 
 def save_fit_plots(
@@ -154,7 +262,8 @@ def save_fit_plots(
     corrected,
     fit_curve,
     residual,
-    output_dir
+    output_dir,
+    scale_type="Linear"
 ):
 
     import os
@@ -173,10 +282,24 @@ def save_fit_plots(
         label="Pseudo-Voigt Fit"
     )
 
-    plt.legend()
+    ax = plt.gca()
 
-    plt.xlabel("Q")
-    plt.ylabel("Intensity")
+    ax.set_xlim(
+        q.min(),
+        q.max()
+    )
+
+    plt.legend(
+        fontsize=16
+    )
+
+    set_plot_style()
+
+    if scale_type == "Log":
+
+        plt.yscale(
+            "log"
+        )
 
     plt.tight_layout()
 
@@ -189,6 +312,16 @@ def save_fit_plots(
         bbox_inches="tight"
     )
 
+    plt.yscale("log")
+
+    plt.savefig(
+        os.path.join(
+            output_dir,
+            "Peak_Fit_Log.png"
+        ),
+        dpi=300
+    )
+
     plt.close()
 
     plt.figure(figsize=(10, 4))
@@ -198,13 +331,35 @@ def save_fit_plots(
         residual
     )
 
+    ax = plt.gca()
+
+    ax.set_xlim(
+        q.min(),
+        q.max()
+    )
+
     plt.axhline(
         0,
         linestyle="--"
     )
 
-    plt.xlabel("Q")
-    plt.ylabel("Residual")
+    plt.xlabel(
+        r"$Q_{z}$ ($\mathrm{\AA}^{-1}$)",
+        fontsize=18
+    )
+
+    plt.ylabel(
+        "Residual",
+        fontsize=18
+    )
+
+    plt.xticks(
+        fontsize=16
+    )
+
+    plt.yticks(
+        fontsize=16
+    )
 
     plt.tight_layout()
 
@@ -224,7 +379,8 @@ def save_peak_components_plot(
     corrected,
     popt,
     fit_curve,
-    output_dir
+    output_dir,
+    scale_type="Linear"
 ):
 
     import os
@@ -281,10 +437,24 @@ def save_peak_components_plot(
             label=f"Peak {i+1}"
         )
 
-    plt.xlabel("Q")
-    plt.ylabel("Intensity")
+    ax = plt.gca()
 
-    plt.legend()
+    ax.set_xlim(
+        q.min(),
+        q.max()
+    )    
+
+    set_plot_style()
+
+    if scale_type == "Log":
+
+        plt.yscale(
+            "log"
+        )
+
+    plt.legend(
+        fontsize=16
+    )
 
     plt.tight_layout()
 
@@ -295,6 +465,16 @@ def save_peak_components_plot(
         ),
         dpi=300,
         bbox_inches="tight"
+    )
+
+    plt.yscale("log")
+
+    plt.savefig(
+        os.path.join(
+            output_dir,
+            "Peak_Components_Log.png"
+        ),
+        dpi=300
     )
 
     plt.close()
@@ -336,6 +516,8 @@ def export_peak_report(
 
     smooth_scale,
 
+    background_method,
+
     output_dir
 
 ):
@@ -371,6 +553,8 @@ def export_peak_report(
 
             "Metric": [
 
+                "Background_Method",
+
                 "q_min",
 
                 "window",
@@ -389,6 +573,8 @@ def export_peak_report(
             ],
 
             "Value": [
+
+                background_method,
 
                 q_min,
 
@@ -535,15 +721,26 @@ def save_area_distribution_plot(
     )
 
     plt.xlabel(
-        "Peak Number"
+        "Peak Number",
+        fontsize=18
     )
 
     plt.ylabel(
-        "Area Percent (%)"
+        "Area Percent (%)",
+        fontsize=18
+    )
+
+    plt.xticks(
+    fontsize=16
+    )
+
+    plt.yticks(
+        fontsize=16
     )
 
     plt.title(
-        "Peak Area Distribution"
+        "Peak Area Distribution",
+        fontsize=18
     )
 
     plt.tight_layout()

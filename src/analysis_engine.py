@@ -21,6 +21,7 @@ from peak_detection import (
 
 from peak_fitting import (
     fit_peaks,
+    fit_single_peak,
     pseudo_voigt,
     fwhm_pseudo_voigt,
     peak_area,
@@ -64,21 +65,6 @@ def run_analysis(
     ):
 
     print(f"Running analysis: {filename}")
-
-    print(
-        "__FILE__ =",
-        __file__
-    )
-
-    print(
-        "analysis_mode =",
-        repr(analysis_mode)
-    )
-
-    print(
-        "DEBUG MARKER 12345"
-    )
-
 
     if output_dir is None:
 
@@ -147,17 +133,9 @@ def run_analysis(
             )
         )
 
-        print(
-            "BEFORE SINGLE CHECK"
-        )
-
     if analysis_mode == (
         "Single Peak Analysis"
     ):
-
-        print(
-            "ENTER SINGLE PEAK"
-        )
 
         q_fit = q
         corrected_fit = corrected
@@ -185,10 +163,7 @@ def run_analysis(
         )
 
         print()
-
-    print(
-        "AFTER BACKGROUND"
-    )        
+      
 
     log(
         "Exporting ..."
@@ -239,10 +214,6 @@ def run_analysis(
 
         })
 
-        print(
-            "AFTER PEAK_DF"
-        )
-
     else:
         peak_df = detect_peaks_profile(
             q,
@@ -254,12 +225,6 @@ def run_analysis(
         output_dir
     )
 
-
-    print(
-        "BEFORE FIT"
-    )
-
-
     log(
         "Pseudo-Voigt fitting ..."
     )
@@ -269,10 +234,12 @@ def run_analysis(
     ):
 
         popt, pcov, fit_curve, residual = (
-            fit_peaks(
+            fit_single_peak(
                 q_fit,
                 corrected_fit,
-                peak_df,
+                float(
+                    peak_df.iloc[0]["Q"]
+                ),
                 error_fit
             )
         )

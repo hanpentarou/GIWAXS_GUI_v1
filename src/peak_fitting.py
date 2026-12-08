@@ -160,6 +160,103 @@ def fit_peaks(
         residual
     )
 
+def fit_single_peak(
+    q,
+    corrected,
+    peak_q,
+    error
+):
+
+    q_step = np.median(
+        np.diff(q)
+    )
+
+    idx = np.argmin(
+        np.abs(q - peak_q)
+    )
+
+    amplitude0 = max(
+        float(corrected[idx]),
+        1.0
+    )
+
+    sigma0 = 0.02
+
+    p0 = [
+        amplitude0,
+        peak_q,
+        sigma0,
+        0.5
+    ]
+
+    lower_bounds = [
+        0.0,
+        peak_q - 0.08,
+        1e-5,
+        0.0
+    ]
+
+    upper_bounds = [
+        np.inf,
+        peak_q + 0.08,
+        0.50,
+        1.0
+    ]
+
+    safe_error = np.where(
+        error > 0,
+        error,
+        np.nanmedian(error)
+    )
+
+    popt, pcov = curve_fit(
+
+        lambda q,
+        amp,
+        center,
+        sigma,
+        eta:
+
+        pseudo_voigt(
+            q,
+            amp,
+            center,
+            sigma,
+            eta
+        ),
+
+        q,
+        corrected,
+        p0=p0,
+        sigma=safe_error,
+        absolute_sigma=True,
+
+        bounds=(
+            lower_bounds,
+            upper_bounds
+        ),
+
+        maxfev=200000
+    )
+
+    fit_curve = pseudo_voigt(
+        q,
+        *popt
+    )
+
+    residual = (
+        corrected
+        -
+        fit_curve
+    )
+
+    return (
+        popt,
+        pcov,
+        fit_curve,
+        residual
+    )            
+
 def fwhm_pseudo_voigt(
     sigma,
     eta

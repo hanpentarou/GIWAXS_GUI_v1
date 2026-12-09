@@ -76,7 +76,7 @@ def arpls(
 def subtract_background_arpls(
     q,
     raw,
-    lam=1e2
+    lam=1e3
 ):
 
     bg = arpls(

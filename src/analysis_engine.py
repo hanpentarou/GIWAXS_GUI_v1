@@ -512,7 +512,13 @@ def run_analysis(
             float(main_peak["d"]),
 
         "main_peak_fwhm":
-            float(main_peak["FWHM"])
+            float(main_peak["FWHM"]),
+
+        "main_peak_area":
+            float(main_peak["Area_Percent"]),
+
+        "main_peak_eta":
+            float(main_peak["Eta"])        
 
     }
 

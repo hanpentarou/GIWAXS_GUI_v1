@@ -211,6 +211,10 @@ class GIWAXSGUI:
             self.notebook
         )
 
+        self.parameter_tab = tk.Frame(
+            self.notebook
+        )
+
         self.residual_tab = tk.Frame(
             self.notebook
         )   
@@ -237,6 +241,11 @@ class GIWAXSGUI:
         self.notebook.add(
             self.component_tab,
             text="Components"
+        )
+
+        self.notebook.add(
+            self.parameter_tab,
+            text="Parameters"
         )
 
         self.notebook.add(
@@ -272,6 +281,19 @@ class GIWAXSGUI:
         )
 
         self.component_label.pack()
+
+        self.parameter_label = tk.Label(
+            self.parameter_tab,
+            justify="left",
+            anchor="nw",
+            font=("Segoe UI", 12)
+        )
+
+        self.parameter_label.pack(
+            anchor="nw",
+            padx=20,
+            pady=20
+        )        
 
         self.residual_label = tk.Label(
             self.residual_tab
@@ -325,6 +347,20 @@ class GIWAXSGUI:
         self.table.pack(
             pady=10
         )
+
+        self.summary_label = tk.Label(
+            self.results_tab,
+            text="",
+            justify="left",
+            anchor="w",
+            font=("Segoe UI", 11)
+        )
+
+        self.summary_label.pack(
+            fill="x",
+            padx=10,
+            pady=10
+        )        
 
         self.table.column(
             "Peak",
@@ -1183,6 +1219,42 @@ class GIWAXSGUI:
                     )
 
                 )
+
+            if analysis_mode == (
+                "Single Peak Analysis"
+            ):
+
+                row = result[
+                    "peak_table"
+                ].iloc[0]
+
+                self.parameter_label.config(
+
+                    text=
+
+                    f"Peak Q : {result['main_peak_q']:.4f} Å⁻¹\n\n"
+
+                    f"d-spacing : {result['main_peak_d']:.3f} Å\n\n"
+
+                    f"FWHM : {result['main_peak_fwhm']:.4f} Å⁻¹\n\n"
+
+                    f"Area : {result['main_peak_area']:.2f} %\n\n"
+
+                    f"Eta : {result['main_peak_eta']:.4f}\n\n"
+
+                    f"R² : {result['r2']:.6f}\n\n"
+
+                    f"Chi² : {result['chi2']:.2f}\n\n"
+
+                    f"Reduced Chi² : {result['reduced_chi2']:.2f}"
+
+                )
+
+            else:
+
+                self.parameter_label.config(
+                    text=""
+                )   
 
             print()
 

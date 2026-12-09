@@ -4,7 +4,7 @@ from PIL import ImageTk
 from tkinter import ttk
 
 import os
-
+import numpy as np
 import traceback
 
 from analysis_engine import (
@@ -119,6 +119,78 @@ class GIWAXSGUI:
             self.left_notebook
         )
 
+        self.control_canvas = tk.Canvas(
+            self.control_tab,
+            highlightthickness=0
+        )
+
+        self.control_scrollbar = ttk.Scrollbar(
+            self.control_tab,
+            orient="vertical",
+            command=self.control_canvas.yview
+        )
+
+        self.control_canvas.configure(
+            yscrollcommand=self.control_scrollbar.set
+        )
+
+        self.control_scrollbar.pack(
+            side="right",
+            fill="y"
+        )
+
+        self.control_canvas.pack(
+            side="left",
+            fill="both",
+            expand=True
+        )
+
+        self.scrollable_frame = tk.Frame(
+            self.control_canvas
+        )
+
+        self.canvas_window = self.control_canvas.create_window(
+            (0, 0),
+         window=self.scrollable_frame,
+            anchor="nw"
+        )
+
+        self.scrollable_frame.bind(
+            "<Configure>",
+            lambda event: self.control_canvas.configure(
+                scrollregion=self.control_canvas.bbox("all")
+            )
+        )
+
+        self.control_canvas.bind(
+            "<Configure>",
+            lambda event: self.control_canvas.itemconfigure(
+                self.canvas_window,
+                width=event.width
+            )
+        )
+
+        def bind_mousewheel(event):
+            self.control_canvas.bind_all(
+                "<MouseWheel>",
+                self.on_control_mousewheel
+        )
+
+        def unbind_mousewheel(event):
+            self.control_canvas.unbind_all(
+                "<MouseWheel>"
+            )
+
+        self.control_canvas.bind(
+            "<Enter>",
+            bind_mousewheel
+        )
+
+        self.control_canvas.bind(
+            "<Leave>",
+            unbind_mousewheel
+        )    
+
         self.results_tab = tk.Frame(
             self.left_notebook
         )
@@ -143,7 +215,7 @@ class GIWAXSGUI:
         )
 
         self.param_frame = tk.LabelFrame(
-            self.control_tab,
+            self.scrollable_frame,
             text="Analysis Parameters"
         )
 
@@ -153,7 +225,7 @@ class GIWAXSGUI:
         )
 
         self.single_frame = tk.LabelFrame(
-            self.control_tab,
+            self.scrollable_frame,
             text="Single Analysis"
         )
 
@@ -163,7 +235,7 @@ class GIWAXSGUI:
         )
 
         self.batch_frame = tk.LabelFrame(
-            self.control_tab,
+            self.scrollable_frame,
             text="Batch Analysis"
         )
 
@@ -493,6 +565,13 @@ class GIWAXSGUI:
             menu=menubar
         )
 
+    def on_control_mousewheel(self, event):
+
+        self.control_canvas.yview_scroll(
+            int(-1 * (event.delta / 120)),
+            "units"
+        )        
+
     def show_about(self):
 
         messagebox.showinfo(
@@ -606,110 +685,6 @@ class GIWAXSGUI:
 
         ).pack(
             pady=5
-        ) 
-
-        tk.Label(
-            self.param_frame,
-            text="Smooth Scale"
-        ).pack()
-
-        self.smooth_var = tk.StringVar()
-
-        self.smooth_box = ttk.Combobox(
-
-            self.param_frame,
-
-            textvariable=self.smooth_var,
-
-            width=12
-
-        )
-
-        self.smooth_box["values"] = (
-
-            "1e4",
-            "3e4",
-            "5e4",
-            "1e5",
-            "3e5"
-
-        )
-
-        self.smooth_box.set(
-            "5e4"
-        )
-
-        self.smooth_box.pack(
-            pady=5
-        )
-
-        tk.Label(
-            self.param_frame,
-            text="SNIP Window"
-        ).pack()
-
-        self.window_var = tk.StringVar()
-
-        self.window_box = ttk.Combobox(
-
-            self.param_frame,
-
-            textvariable=self.window_var,
-
-            width=10,
-
-            state="readonly"
-
-        )
-
-        self.window_box["values"] = (
-
-            "20",
-            "40",
-            "60",
-            "80",
-            "100"
-
-        )
-
-        self.window_box.set(
-            "40"
-        )
-
-        self.window_box.pack(
-            pady=5
-        )
-
-        tk.Label(
-            self.param_frame,
-            text="Scale"
-        ).pack()
-
-        self.scale_var = tk.StringVar()
-
-        self.scale_box = ttk.Combobox(
-
-            self.param_frame,
-
-            textvariable=self.scale_var,
-
-            width=10,
-
-            state="readonly"
-
-        )
-
-        self.scale_box["values"] = (
-            "Linear",
-            "Log"
-        )
-
-        self.scale_box.set(
-            "Linear"
-        )
-
-        self.scale_box.pack(
-            pady=5
         )
 
         tk.Label(
@@ -741,6 +716,134 @@ class GIWAXSGUI:
         )
 
         self.bg_method_box.pack(
+            pady=5
+        )
+
+        self.bg_method_box.bind(
+            "<<ComboboxSelected>>",
+            self.toggle_lambda
+        )
+
+        self.arpls_frame = tk.LabelFrame(
+            self.param_frame,
+            text="arPLS Settings"
+        )
+
+        self.lambda_var = tk.StringVar(
+            value="100000"
+        )
+
+        tk.Label(
+            self.arpls_frame,
+            text="Lambda"
+        ).pack()
+
+        self.lambda_entry = tk.Entry(
+            self.arpls_frame,
+            textvariable=self.lambda_var,
+            width=12
+        )
+
+        self.lambda_entry.pack(
+            pady=5
+        ) 
+
+        self.snip_frame = tk.LabelFrame(
+            self.param_frame,
+            text="SNIP Settings"
+        )
+
+        self.snip_frame.pack(
+            fill="x",
+            pady=5
+        )
+
+        tk.Label(
+            self.snip_frame,
+            text="Smooth Scale"
+        ).pack()
+
+        self.smooth_var = tk.StringVar(
+            value="5e4"
+        )
+
+        self.smooth_box = ttk.Combobox(
+            self.snip_frame,
+            textvariable=self.smooth_var,
+            width=12
+        )
+
+        self.smooth_box["values"] = (
+            "1e4",
+            "3e4",
+            "5e4",
+            "1e5",
+            "3e5"
+        )
+
+        self.smooth_box.pack(
+            pady=5
+        )
+
+        tk.Label(
+            self.snip_frame,
+            text="SNIP Window"
+        ).pack()
+
+        self.window_var = tk.StringVar(
+            value="40"
+        )
+
+        self.window_box = ttk.Combobox(
+            self.snip_frame,
+            textvariable=self.window_var,
+            width=10,
+            state="readonly"
+        )
+
+        self.window_box["values"] = (
+            "20",
+            "40",
+            "60",
+            "80",
+            "100"
+        )
+
+        self.window_box.pack(
+            pady=5
+        )   
+
+        self.scale_label = tk.Label(
+            self.param_frame,
+            text="Scale"
+        )
+
+        self.scale_label.pack()
+
+        self.scale_var = tk.StringVar()
+
+        self.scale_box = ttk.Combobox(
+
+            self.param_frame,
+
+            textvariable=self.scale_var,
+
+            width=10,
+
+            state="readonly"
+
+        )
+
+        self.scale_box["values"] = (
+            "Linear",
+            "Log"
+        )
+
+        self.scale_box.set(
+            "Linear"
+        )
+
+        self.scale_box.pack(
             pady=5
         )
 
@@ -969,7 +1072,7 @@ class GIWAXSGUI:
 
         self.open_button = tk.Button(
 
-            self.left_frame,
+            self.scrollable_frame,
 
             text="Open Output Folder",
 
@@ -984,6 +1087,31 @@ class GIWAXSGUI:
         )
 
         self.toggle_peak_range()
+
+        self.toggle_lambda()
+
+    def toggle_lambda(self, event=None):
+
+        method = self.bg_method_var.get()
+
+        self.snip_frame.pack_forget()
+        self.arpls_frame.pack_forget()
+
+        if method == "arPLS":
+
+            self.arpls_frame.pack(
+                fill="x",
+                pady=5,
+                before=self.scale_label
+            )
+
+        else:
+
+            self.snip_frame.pack(
+                fill="x",
+                pady=5,
+                before=self.scale_label
+            )
 
     def select_file(self):
 
@@ -1086,6 +1214,10 @@ class GIWAXSGUI:
             state="disabled"
         )
 
+        self.left_notebook.select(
+            self.log_tab
+        )
+
         self.result_text.delete(
             "1.0",
             tk.END
@@ -1116,6 +1248,15 @@ class GIWAXSGUI:
                 self.window_var.get()
             )
 
+            arpls_lambda = float(
+                self.lambda_var.get()
+            )
+
+            if not np.isfinite(arpls_lambda) or arpls_lambda <= 0:
+                raise ValueError(
+                    "arPLS Lambda must be a positive finite number."
+                )
+
             output_dir = os.path.join(
                 BASE_DIR,
                 "output",
@@ -1139,6 +1280,8 @@ class GIWAXSGUI:
                 scale_type=scale_type,
 
                 background_method=background_method,
+
+                arpls_lambda=arpls_lambda,
 
                 analysis_mode=analysis_mode,
 
@@ -1641,6 +1784,15 @@ class GIWAXSGUI:
                 self.window_var.get()
             )
 
+            arpls_lambda = float(
+                self.lambda_var.get()
+            )
+
+            if not np.isfinite(arpls_lambda) or arpls_lambda <= 0:
+                raise ValueError(
+                    "arPLS Lambda must be a positive finite number."
+                )
+
             summary_df = run_batch_analysis(
 
                 self.foldername,
@@ -1656,6 +1808,8 @@ class GIWAXSGUI:
                 scale_type=scale_type,
 
                 background_method=background_method,
+
+                arpls_lambda=arpls_lambda,
 
                 log_callback=self.update_log
 

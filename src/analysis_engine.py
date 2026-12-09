@@ -57,6 +57,7 @@ def run_analysis(
         smooth_scale=5e4,
         scale_type="Linear",
         background_method="SNIP + Spline",
+        arpls_lambda=1e5,
         analysis_mode="Global Analysis",
         peak_qmin=None,
         peak_qmax=None,
@@ -111,12 +112,15 @@ def run_analysis(
 
     if background_method == "arPLS":
 
-        print("Using arPLS")
+        print(
+            f"Using arPLS (Lambda={arpls_lambda:g})"
+        )
 
         bg, corrected = (
             subtract_background_arpls(
                 q,
-                raw
+                raw,
+                lam=arpls_lambda
             )
         )
 
@@ -534,6 +538,7 @@ def run_batch_analysis(
     smooth_scale=5e4,
     scale_type="Linear",
     background_method="SNIP + Spline",
+    arpls_lambda=1e5,
     log_callback=None
 ):
 
@@ -595,6 +600,7 @@ def run_batch_analysis(
             smooth_scale=smooth_scale,
             scale_type=scale_type,
             background_method=background_method,
+            arpls_lambda=arpls_lambda,
             log_callback=log_callback,
             output_dir=output_dir
         )

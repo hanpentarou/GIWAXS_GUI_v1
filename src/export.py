@@ -176,12 +176,6 @@ def save_background_plots(
 
     set_plot_style()
 
-    if scale_type == "Log":
-
-        plt.yscale(
-            "log"
-        )
-
     plt.legend(
         fontsize=16
     )
@@ -195,6 +189,18 @@ def save_background_plots(
         ),
         dpi=300
     )
+
+    if scale_type == "Log":
+
+        plt.yscale("log")
+
+        plt.savefig(
+            os.path.join(
+                output_dir,
+                "Raw_vs_BG_Log.png"
+            ),
+            dpi=300
+        )
 
     plt.yscale("log")
 
@@ -225,12 +231,6 @@ def save_background_plots(
 
     set_plot_style()
 
-    if scale_type == "Log":
-
-        plt.yscale(
-            "log"
-        )
-
     plt.legend(
         fontsize=16
     )
@@ -244,6 +244,16 @@ def save_background_plots(
         ),
         dpi=300
     )
+
+    if scale_type == "Log":
+        plt.yscale("log")
+        plt.savefig(
+            os.path.join(
+                output_dir,
+                "Corrected_Log.png"
+            ),
+            dpi=300
+        )
 
     plt.yscale("log")
 
@@ -295,15 +305,10 @@ def save_fit_plots(
 
     set_plot_style()
 
-    if scale_type == "Log":
-
-        plt.yscale(
-            "log"
-        )
-
     plt.tight_layout()
 
     plt.savefig(
+
         os.path.join(
             output_dir,
             "Peak_Fit.png"
@@ -312,15 +317,19 @@ def save_fit_plots(
         bbox_inches="tight"
     )
 
-    plt.yscale("log")
+    if scale_type == "Log":
 
-    plt.savefig(
-        os.path.join(
-            output_dir,
-            "Peak_Fit_Log.png"
-        ),
-        dpi=300
-    )
+        plt.yscale("log")
+
+        plt.savefig(
+            os.path.join(
+                output_dir,
+                "Peak_Fit_Log.png"
+            ),
+            dpi=300,
+            bbox_inches="tight"
+        )
+
 
     plt.close()
 
@@ -446,18 +455,11 @@ def save_peak_components_plot(
 
     set_plot_style()
 
-    if scale_type == "Log":
-
-        plt.yscale(
-            "log"
-        )
-
     plt.legend(
         fontsize=16
     )
 
     plt.tight_layout()
-
     plt.savefig(
         os.path.join(
             output_dir,
@@ -466,6 +468,17 @@ def save_peak_components_plot(
         dpi=300,
         bbox_inches="tight"
     )
+
+    if scale_type == "Log":
+        plt.yscale("log")
+        plt.savefig(
+            os.path.join(
+                output_dir,
+                "Peak_Components_Log.png"
+            ),
+            dpi=300,
+            bbox_inches="tight"
+        )
 
     plt.yscale("log")
 

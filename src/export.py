@@ -2,6 +2,7 @@
 export.py
 """
 
+import os
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -76,8 +77,6 @@ def export_background_result(
     output_dir
 ):
 
-    import os
-
     pd.DataFrame({
         "Q": q,
         "Raw": raw
@@ -117,8 +116,6 @@ def export_peak_list(
     output_dir
 ):
 
-    import os
-
     peak_df.to_excel(
         os.path.join(
             output_dir,
@@ -131,8 +128,6 @@ def export_peak_fit(
     fit_df,
     output_dir
 ):
-
-    import os
 
     fit_df.to_excel(
         os.path.join(
@@ -150,8 +145,6 @@ def save_background_plots(
     output_dir,
     scale_type="Linear"
 ):
-    
-    import os
 
     plt.figure(figsize=(10, 6))
 
@@ -202,16 +195,6 @@ def save_background_plots(
             dpi=300
         )
 
-    plt.yscale("log")
-
-    plt.savefig(
-        os.path.join(
-            output_dir,
-            "Raw_vs_BG_Log.png"
-        ),
-        dpi=300
-    )
-
     plt.close()
 
     plt.figure(figsize=(10, 6))
@@ -255,16 +238,6 @@ def save_background_plots(
             dpi=300
         )
 
-    plt.yscale("log")
-
-    plt.savefig(
-        os.path.join(
-            output_dir,
-            "Corrected_Log.png"
-        ),
-        dpi=300
-    )
-
     plt.close()
 
 def save_fit_plots(
@@ -275,8 +248,6 @@ def save_fit_plots(
     output_dir,
     scale_type="Linear"
 ):
-
-    import os
 
     plt.figure(figsize=(10, 6))
 
@@ -392,8 +363,6 @@ def save_peak_components_plot(
     scale_type="Linear"
 ):
 
-    import os
-
     plt.figure(figsize=(12, 7))
 
     plt.plot(
@@ -480,15 +449,6 @@ def save_peak_components_plot(
             bbox_inches="tight"
         )
 
-    plt.yscale("log")
-
-    plt.savefig(
-        os.path.join(
-            output_dir,
-            "Peak_Components_Log.png"
-        ),
-        dpi=300
-    )
 
     plt.close()
 
@@ -496,8 +456,6 @@ def export_peak_components(
     component_df,
     output_dir
 ):
-
-    import os
 
     component_df.to_excel(
         os.path.join(
@@ -534,8 +492,6 @@ def export_peak_report(
     output_dir
 
 ):
-
-    import os
 
     with pd.ExcelWriter(
         os.path.join(
@@ -706,8 +662,6 @@ def export_fit_curve_df(
     output_dir
 ):
 
-    import os
-
     fit_curve_df.to_excel(
         os.path.join(
             output_dir,
@@ -720,8 +674,6 @@ def save_area_distribution_plot(
     fit_df,
     output_dir
 ):
-
-    import os
 
     plt.figure(
         figsize=(8, 6)

@@ -2,6 +2,7 @@
 import pandas as pd
 import numpy as np
 import os
+import glob
 
 import traceback
 
@@ -64,8 +65,6 @@ def run_analysis(
         log_callback=None,
         output_dir=None
     ):
-
-    print(f"Running analysis: {filename}")
 
     if output_dir is None:
 
@@ -141,9 +140,15 @@ def run_analysis(
         "Single Peak Analysis"
     ):
 
-        q_fit = q
-        corrected_fit = corrected
-        error_fit = error
+        if peak_qmin is None or peak_qmax is None:
+            raise ValueError(
+                "Peak Q Min and Max must be specified."
+            )
+
+        if peak_qmin >= peak_qmax:
+            raise ValueError(
+                "Peak Q Min must be smaller than Peak Q Max."
+            )
 
         mask = (
             (q >= peak_qmin)
@@ -154,6 +159,12 @@ def run_analysis(
         q_fit = q[mask]
         corrected_fit = corrected[mask]
         error_fit = error[mask]
+
+
+        if len(q_fit) < 6:
+            raise ValueError(
+                "Not enough data points in the selected peak range."
+            )
 
         print()
 
@@ -431,16 +442,6 @@ def run_analysis(
         output_dir
     )
 
-    if analysis_mode == (
-        "Single Peak Analysis"
-    ):
-        plot_q = q_fit
-        plot_corrected = corrected_fit
-
-    else:
-        plot_q = q
-        plot_corrected = corrected
-
     save_fit_plots(
         fit_q,
         fit_corrected,
@@ -525,10 +526,6 @@ def run_analysis(
             float(main_peak["Eta"])        
 
     }
-
-import glob
-import os
-
 
 def run_batch_analysis(
     folder,
